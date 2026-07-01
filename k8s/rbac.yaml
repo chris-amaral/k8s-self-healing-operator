@@ -1,0 +1,48 @@
+# RBAC de menor privilégio para o operator.
+# ServiceAccount + Role (namespaced) + RoleBinding.
+# O operator só precisa: listar/observar pods e (quando --apply) deletá-los para
+# recriação. Nada de cluster-admin, nada de secrets.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: self-healing-operator
+  namespace: self-healing
+  labels:
+    app.kubernetes.io/name: k8s-self-healing-operator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: self-healing-operator
+  namespace: self-healing
+  labels:
+    app.kubernetes.io/name: k8s-self-healing-operator
+rules:
+  # Observar o estado dos pods.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  # Ação de remediação RESTART: deletar o pod para o controller recriá-lo.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["delete"]
+  # Emitir Events de auditoria no cluster.
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: self-healing-operator
+  namespace: self-healing
+  labels:
+    app.kubernetes.io/name: k8s-self-healing-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: self-healing-operator
+subjects:
+  - kind: ServiceAccount
+    name: self-healing-operator
+    namespace: self-healing

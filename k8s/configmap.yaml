@@ -1,0 +1,14 @@
+# Políticas de remediação (thresholds). Alterar aqui não exige rebuild da imagem.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: self-healing-policies
+  namespace: self-healing
+  labels:
+    app.kubernetes.io/name: k8s-self-healing-operator
+data:
+  policy.yaml: |
+    restart_threshold: 3
+    oom_escalate_threshold: 2
+    pending_escalate: true
+    require_approval: true   # ações destrutivas exigem human-in-the-loop

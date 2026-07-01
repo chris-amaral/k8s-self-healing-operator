@@ -1,0 +1,7 @@
+[
+  {"name": "crash-1", "namespace": "prod", "phase": "Running", "ready": false, "reason": "CrashLoopBackOff", "restart_count": 5},
+  {"name": "oom-1", "namespace": "prod", "phase": "Running", "ready": false, "reason": "OOMKilled", "restart_count": 4},
+  {"name": "pending-1", "namespace": "prod", "phase": "Pending", "ready": false},
+  {"name": "healthy-1", "namespace": "prod", "phase": "Running", "ready": true},
+  {"name": "optout-1", "namespace": "prod", "phase": "Failed", "ready": false, "reason": "CrashLoopBackOff", "restart_count": 20, "annotations": {"self-healing.io/enabled": "false"}}
+]

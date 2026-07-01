@@ -1,0 +1,52 @@
+# Deployment do operator. Roda em dry-run por padrão (args vazios).
+# Para habilitar remediação real, adicionar args ["--apply"] após aprovação.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: self-healing-operator
+  namespace: self-healing
+  labels:
+    app.kubernetes.io/name: k8s-self-healing-operator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: k8s-self-healing-operator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: k8s-self-healing-operator
+    spec:
+      serviceAccountName: self-healing-operator
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: operator
+          image: ghcr.io/chris-amaral/k8s-self-healing-operator:latest
+          imagePullPolicy: IfNotPresent
+          # Padrão seguro: sem --apply => dry-run.
+          args: []
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: policies
+              mountPath: /etc/healer
+              readOnly: true
+      volumes:
+        - name: policies
+          configMap:
+            name: self-healing-policies
