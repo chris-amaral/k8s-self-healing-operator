@@ -1,0 +1,5 @@
+# Runtime: o kubernetes client é importado SOMENTE no runner (KubernetesExecutor).
+kubernetes==29.0.0
+
+# Testes.
+pytest==8.2.0
