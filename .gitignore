@@ -12,6 +12,6 @@ venv/
 .idea/
 .vscode/
 
-# Demo / temporários
-pods.json
+# Demo / temporários (só na raiz; examples/pods.json é versionado)
+/pods.json
 *.log
